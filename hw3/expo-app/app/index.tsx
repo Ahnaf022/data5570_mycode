@@ -1,32 +1,41 @@
-import { View, Text } from "react-native";
-import { useState } from "react";
+import { View, Text, Button, FlatList } from "react-native";
 import { Link } from "expo-router";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../store/store";
-import { increment } from "../store/counterSlice";
-import CounterButtons from "../components/CounterButtons";
+import { fetchTasks } from "../store/counterSlice";
 
 export default function Home() {
-  const [localCount, setLocalCount] = useState(0);
-
   const dispatch = useDispatch<AppDispatch>();
-  const reduxCount = useSelector((state: RootState) => state.counter.value);
+  const tasks = useSelector((state: RootState) => state.counter.tasks);
+  const loading = useSelector((state: RootState) => state.counter.loading);
+
+  useEffect(() => {
+    dispatch(fetchTasks());
+  }, [dispatch]);
 
   return (
-    <View style={{ padding: 20, gap: 12 }}>
-      <Text style={{ fontSize: 22, fontWeight: "700" }}>Home</Text>
+    <View style={{ flex: 1, padding: 20, gap: 12 }}>
+      <Text style={{ fontSize: 24, fontWeight: "700" }}>Task List</Text>
 
-      <Text>Local Count: {localCount}</Text>
-      <Text>Redux Count: {reduxCount}</Text>
-
-      <CounterButtons
-        onLocal={() => setLocalCount((c) => c + 1)}
-        onRedux={() => dispatch(increment())}
-      />
-
-      <Link href="/details" style={{ marginTop: 12 }}>
-        Go to Details Page
+      <Link href="/details" asChild>
+        <Button title="Go to Add Task Page" onPress={() => {}} />
       </Link>
+
+      {loading ? (
+        <Text>Loading...</Text>
+      ) : (
+        <FlatList
+          data={tasks}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+            <View style={{ padding: 10, borderWidth: 1, marginTop: 10 }}>
+              <Text>{item.title}</Text>
+            </View>
+          )}
+          ListEmptyComponent={<Text>No tasks yet.</Text>}
+        />
+      )}
     </View>
   );
 }
